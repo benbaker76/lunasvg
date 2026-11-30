@@ -138,6 +138,11 @@ Rect Transform::mapRect(const Rect& rect) const
     return result;
 }
 
+bool Transform::preservesRects() const
+{
+    return (m_matrix.b == 0.f && m_matrix.c == 0.f) || (m_matrix.a == 0.f && m_matrix.d == 0.f);
+}
+
 float Transform::xScale() const
 {
     return std::sqrt(m_matrix.a * m_matrix.a + m_matrix.b * m_matrix.b);
@@ -293,6 +298,19 @@ Rect Path::boundingRect() const
         return Rect::Empty;
     plutovg_rect_t extents;
     plutovg_path_extents(m_data, &extents, false);
+    return extents;
+}
+
+Rect Path::boundingRect(const Transform& transform) const
+{
+    if(m_data == nullptr)
+        return Rect::Empty;
+    plutovg_path_t* path = plutovg_path_clone(m_data);
+    plutovg_path_transform(path, &transform.matrix());
+
+    plutovg_rect_t extents;
+    plutovg_path_extents(path, &extents, false);
+    plutovg_path_destroy(path);
     return extents;
 }
 

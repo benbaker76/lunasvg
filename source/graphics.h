@@ -301,6 +301,9 @@ public:
     Point mapPoint(const Point& point) const;
     Rect mapRect(const Rect& rect) const;
 
+    // Whether mapRect() gives a rectangle's own image rather than a box around it.
+    bool preservesRects() const;
+
     float xScale() const;
     float yScale() const;
 
@@ -357,6 +360,9 @@ public:
     void reset();
 
     Rect boundingRect() const;
+
+    // The box around the path as the transform leaves it.
+    Rect boundingRect(const Transform& transform) const;
     bool isEmpty() const;
     bool isUnique() const;
     bool isNull() const { return m_data == nullptr; }

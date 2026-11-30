@@ -305,12 +305,28 @@ Rect SVGElement::strokeBoundingBox() const
     auto strokeBoundingBox = Rect::Invalid;
     for(const auto& child : m_children) {
         if(auto element = toSVGElement(child); element && !element->isHiddenElement()) {
-            strokeBoundingBox.unite(element->localTransform().mapRect(element->strokeBoundingBox()));
+            strokeBoundingBox.unite(element->mapStrokeBoundingBox(element->localTransform()));
         }
     }
 
     if(!strokeBoundingBox.isValid())
         strokeBoundingBox = Rect::Empty;
+    return strokeBoundingBox;
+}
+
+Rect SVGElement::mapStrokeBoundingBox(const Transform& transform) const
+{
+    if(transform.preservesRects())
+        return transform.mapRect(strokeBoundingBox());
+    auto strokeBoundingBox = Rect::Invalid;
+    for(const auto& child : m_children) {
+        if(auto element = toSVGElement(child); element && !element->isHiddenElement()) {
+            strokeBoundingBox.unite(element->mapStrokeBoundingBox(transform * element->localTransform()));
+        }
+    }
+
+    if(!strokeBoundingBox.isValid())
+        strokeBoundingBox = transform.mapRect(Rect::Empty);
     return strokeBoundingBox;
 }
 
