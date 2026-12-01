@@ -301,8 +301,12 @@ public:
     Point mapPoint(const Point& point) const;
     Rect mapRect(const Rect& rect) const;
 
-    // Whether mapRect() gives a rectangle's own image rather than a box around it.
-    bool preservesRects() const;
+    // Whether a box mapped is the box of what it holds mapped: upright, and the
+    // same size both ways, as the width of a stroke is not stretched with it.
+    bool preservesBoxes() const;
+
+    // The box, as the transform leaves it, with room for a stroke around it.
+    Rect inflateForPen(const Rect& rect, float radius) const;
 
     float xScale() const;
     float yScale() const;

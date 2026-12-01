@@ -165,6 +165,9 @@ public:
     virtual Rect mapStrokeBoundingBox(const Transform& transform) const;
     virtual Rect paintBoundingBox() const;
 
+    // paintBoundingBox() as the transform leaves it.
+    Rect mapPaintBoundingBox(const Transform& transform) const;
+
     SVGMarkerElement* getMarker(std::string_view id) const;
     SVGClipPathElement* getClipper(std::string_view id) const;
     SVGMaskElement* getMasker(std::string_view id) const;
@@ -486,6 +489,7 @@ public:
 
     Rect maskRect(const SVGElement* element) const;
     Rect maskBoundingBox(const SVGElement* element) const;
+    Rect mapMaskBoundingBox(const SVGElement* element, const Transform& transform) const;
     void applyMask(SVGRenderState& state) const;
 
     void layoutElement(const SVGLayoutState& state) final;

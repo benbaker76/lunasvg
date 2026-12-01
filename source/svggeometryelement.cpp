@@ -49,19 +49,13 @@ float SVGGeometryElement::strokeInflation() const
 
 Rect SVGGeometryElement::mapStrokeBoundingBox(const Transform& transform) const
 {
-    if(transform.preservesRects() || m_path.isEmpty() || !m_markerPositions.empty())
+    if(transform.preservesBoxes() || m_path.isEmpty())
         return transform.mapRect(strokeBoundingBox());
     auto boundingBox = m_path.boundingRect(transform);
-    if(m_stroke.isRenderable()) {
-        // How far the transform takes a circle of that radius along each axis,
-        // or the one radius that plutovg strokes with instead, if it is more.
-        const auto& matrix = transform.matrix();
-        auto radius = std::hypot(transform.xScale(), transform.yScale()) / PLUTOVG_SQRT2;
-        auto dx = strokeInflation() * std::max<float>(radius, std::hypot(matrix.a, matrix.c));
-        auto dy = strokeInflation() * std::max<float>(radius, std::hypot(matrix.b, matrix.d));
-        boundingBox = Rect(boundingBox.x - dx, boundingBox.y - dy, boundingBox.w + dx * 2.f, boundingBox.h + dy * 2.f);
-    }
-
+    if(m_stroke.isRenderable())
+        boundingBox = transform.inflateForPen(boundingBox, strokeInflation());
+    for(const auto& markerPosition : m_markerPositions)
+        boundingBox.unite(transform.mapRect(markerPosition.markerBoundingBox(m_strokeData.lineWidth())));
     return boundingBox;
 }
 
